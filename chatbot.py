@@ -37,11 +37,15 @@ class RAGChatbot:
 
             print("\nLoading PDF...")
 
-            self.text = load_pdf(pdf_path)
+            self.pages = load_pdf_pages(pdf_path)
+
+            self.text = "\n".join(
+                page["text"]
+                for page in self.pages
+                if page["text"]
+            )
 
             print("✓ PDF Loaded")
-
-            self.pages = load_pdf_pages(pdf_path)
 
             print("\nCreating Chunks...")
 

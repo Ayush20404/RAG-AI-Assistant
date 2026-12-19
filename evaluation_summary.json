@@ -1,0 +1,17 @@
+{
+    "evaluation_date": "2026-12-18",
+    "dataset_size": 4,
+    "retrieval_evaluation": {
+        "metric": "Mean Reciprocal Rank (MRR)",
+        "score": 0.875
+    },
+    "generation_evaluation": {
+        "metric": "Average Token F1",
+        "score": 0.6272
+    },
+    "limitations": [
+        "Evaluation dataset contains only four questions.",
+        "Token F1 measures lexical overlap, not semantic correctness.",
+        "Results are an initial baseline, not production-level benchmarks."
+    ]
+}
