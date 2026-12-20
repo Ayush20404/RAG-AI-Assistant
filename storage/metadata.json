@@ -1,0 +1,35 @@
+{
+    "document_hash": "bf9e0425a8cbe9909535f14bfd681250c980e7bdf02963118fc7a4915eab42f7",
+    "chunks": [
+        {
+            "text": "Ayush Kumar Pathak\nayush786pathak@gmail.com\n \n| 7906501388\n \n| Greater Noida, Uttar Pradesh\n \n| github.com/Ayush20404\n \nSummary\nB.Tech CSE (AI & ML) student with hands-on experience building Generative AI, RAG-based applications, machine \nlearning solutions, and data analytics dashboards.",
+            "page": 1,
+            "source": "uploaded.pdf",
+            "document_type": "pdf"
+        },
+        {
+            "text": "Built a document-aware AI assistant using Gemini, embeddings, \nFAISS, Streamlit, retrieval, query rewriting, and conversational memory. Interested in building practical AI \napplications that combine LLMs with reliable data retrieval. Education\nB.Tech in Computer Science & Engineering (Artificial Intelligence), Bennett University 2023 – 2027\nCGPA: 8.01/10\nSkills\nProgramming: Python, C++, SQL\nGenerative AI: LLMs, Prompt Engineering, Embeddings, Retrieval-Augmented Generation (RAG), Gemini API\nAI / Machine Learning: TensorFlow, Keras, Scikit-learn, Data Preprocessing, Model Evaluation\nData Analysis: NumPy, Pandas, Matplotlib, Data Visualization, Excel (Basic)\nTools & Framworks: FAISS, Streamlit, REST APIs (Beginner), GitHub, VS Code\nProjects\nRAG AI Assistant , Python, Gemini API, Streamlit, FAISS, Embeddings                                                  Deployed\n•Built a RAG-based AI assistant for general and PDF-based Q&A with conversational follow-up support.",
+            "page": 1,
+            "source": "uploaded.pdf",
+            "document_type": "pdf"
+        },
+        {
+            "text": "•Implemented page-aware chunking, embeddings, FAISS retrieval, query rewriting, and intelligent routing for \ncontext-grounded responses. •Tech: Python, Gemini API, RAG, FAISS, Embeddings, Streamlit, Query Rewriting. AI Business Analytics Dashboard , Python, Streamlit, Pandas, Matplotlib                                          Deployed\n•Built an interactive dashboard for KPI tracking, sales analysis, business insights, and automated reporting. •Tech: Python, Streamlit, Pandas, Matplotlib, Data Visualization. AI Shopping Assistant , Python, Streamlit, Pandas, Scikit-learn                                                             Deployed\n•Built an NLP-based product recommendation system using similarity-based matching for personalized product \ndiscovery. •Developed a Streamlit interface with query-based recommendations, search, and price filtering. •Tech: Python, Streamlit, Pandas, Scikit-learn, TF-IDF, Cosine Similarity.",
+            "page": 1,
+            "source": "uploaded.pdf",
+            "document_type": "pdf"
+        },
+        {
+            "text": "Lung Cancer Detection using Deep Learning , Python, TensorFlow, Keras, VGG16\n•Developed a VGG16 transfer-learning model for Normal, Benign, and Malignant CT-scan classification. •Applied image preprocessing and augmentation, achieving 94.55% test accuracy\n•Tech: Python, TensorFlow, Keras, VGG16, Deep Learning, Image Processing.",
+            "page": 1,
+            "source": "uploaded.pdf",
+            "document_type": "pdf"
+        },
+        {
+            "text": "Certifications\nMachine Learning: \nClassification \nCoursera | University of \nWashington | Aug 2024\nStatistics for Data Science with \nPython \nCoursera | IBM | Aug 2024\nAI for Business: Generation & \nPrediction \nCoursera | Apr 2026\nAutomated Report Generation \nwith Generative AI \nCoursera | Apr 2026",
+            "page": 1,
+            "source": "uploaded.pdf",
+            "document_type": "pdf"
+        }
+    ]
+}

@@ -1,5 +1,8 @@
 
+import hashlib
+
 import streamlit as st
+
 from chatbot import RAGChatbot
 from memory import save_memory
 
@@ -325,8 +328,8 @@ if "chatbot" not in st.session_state:
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-if "pdf_loaded" not in st.session_state:
-    st.session_state.pdf_loaded = False
+if "active_pdf_hash" not in st.session_state:
+    st.session_state.active_pdf_hash = None
 
 
 # ============================================================
@@ -344,21 +347,41 @@ with st.sidebar:
 
 
     # ========================================================
-    # LOAD PDF
+    # LOAD PDF AND CHECK DOCUMENT FINGERPRINT
     # ========================================================
 
     if uploaded_file is not None:
 
-        if not st.session_state.pdf_loaded:
+        uploaded_bytes = uploaded_file.getvalue()
 
+        # Generate SHA-256 fingerprint
+        uploaded_hash = hashlib.sha256(
+            uploaded_bytes
+        ).hexdigest()
+
+        # Process only when a different PDF is uploaded
+        if uploaded_hash != st.session_state.active_pdf_hash:
+
+            # Save uploaded PDF
             with open("uploaded.pdf", "wb") as f:
-                f.write(uploaded_file.getbuffer())
+                f.write(uploaded_bytes)
 
+            # Initialize chatbot with the uploaded document
             with st.spinner("Processing PDF..."):
-                st.session_state.chatbot = RAGChatbot("uploaded.pdf")
 
-            st.session_state.pdf_loaded = True
+                new_chatbot = RAGChatbot("uploaded.pdf")
 
+            # Update active chatbot and document fingerprint
+            st.session_state.chatbot = new_chatbot
+            st.session_state.active_pdf_hash = uploaded_hash
+
+            # Reset conversation for the new document
+            st.session_state.messages = []
+            st.session_state.chatbot.history = []
+
+            save_memory([])
+
+            st.rerun()
 
 
         # ====================================================
@@ -383,6 +406,7 @@ with st.sidebar:
         # ====================================================
 
         if st.session_state.chatbot is not None:
+
             st.success("✓ Document processed successfully!")
 
 
@@ -440,20 +464,24 @@ query = st.chat_input(
     "Ask me anything..."
 )
 
-if query:
-    
 
-        # ----------------------------------------------------
-        # Display user message
-        # ----------------------------------------------------
+# ============================================================
+# PROCESS USER QUERY
+# ============================================================
+
+if query:
+
+    # --------------------------------------------------------
+    # DISPLAY USER MESSAGE
+    # --------------------------------------------------------
 
     with st.chat_message("user"):
         st.markdown(query)
 
 
-        # ----------------------------------------------------
-        # Store user message in Streamlit session
-        # ----------------------------------------------------
+    # --------------------------------------------------------
+    # STORE USER MESSAGE IN STREAMLIT SESSION
+    # --------------------------------------------------------
 
     st.session_state.messages.append({
         "role": "user",
@@ -461,37 +489,50 @@ if query:
     })
 
 
-        # ----------------------------------------------------
-        # Generate assistant response
-        # ----------------------------------------------------
+    # --------------------------------------------------------
+    # GENERATE ASSISTANT RESPONSE
+    # --------------------------------------------------------
 
     with st.chat_message("assistant"):
 
         try:
 
             with st.spinner("Thinking..."):
+
                 answer = st.session_state.chatbot.chat(query)
 
             st.markdown(answer)
 
-                # Store assistant response
+            # Store assistant response
             st.session_state.messages.append({
                 "role": "assistant",
                 "content": answer
             })
 
+
         except Exception as e:
+
             print(f"ERROR: {type(e).__name__} → {e}")
 
             if "429" in str(e):
-                answer = "⚠️ Gemini API quota has been reached. Please try again later."
+
+                answer = (
+                    "⚠️ Gemini API quota has been reached. "
+                    "Please try again later."
+                )
 
             elif "503" in str(e):
-                answer = "⚠️ Gemini is currently experiencing high demand. Please try again later."
+
+                answer = (
+                    "⚠️ Gemini is currently experiencing high demand. "
+                    "Please try again later."
+                )
 
             else:
-                answer = "⚠️ Unable to generate a response right now. Please try again later."
+
+                answer = (
+                    "⚠️ Unable to generate a response right now. "
+                    "Please try again later."
+                )
 
             st.error(answer)
-
-

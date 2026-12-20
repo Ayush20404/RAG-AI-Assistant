@@ -10,7 +10,7 @@ from prompts import RAG_PROMPT
 from pdf_loader import load_pdf, load_pdf_pages
 from chunker import chunk_text, chunk_pages, semantic_chunk_pages
 from embedder import create_embeddings
-from vector_store import create_vector_store
+
 from retriever import retrieve_chunks
 from models import CHAT_MODEL
 
@@ -23,62 +23,111 @@ from reranker import rerank_chunks
 from query_expansion import expand_query
 
 
-
+from vector_store import (
+    create_vector_store,
+    save_vector_store,
+    load_vector_store,
+    get_document_hash
+)
 
 class RAGChatbot:
-
     def __init__(self, pdf_path=None):
 
         self.history = load_memory()
+
+        self.pages = []
+        self.text = ""
+        self.chunks = []
+        self.page_chunks = []
+        self.embeddings = None
+        self.index = None
 
         if pdf_path is not None:
 
             self.pdf_path = pdf_path
 
-            print("\nLoading PDF...")
+            print("\nChecking Persistent Vector Store...")
 
-            self.pages = load_pdf_pages(pdf_path)
+            # Generate fingerprint of the PDF
+            document_hash = get_document_hash(pdf_path)
 
-            self.text = "\n".join(
-                page["text"]
-                for page in self.pages
-                if page["text"]
-            )
+            # Check whether a matching vector store exists
+            self.index, saved_chunks = load_vector_store(document_hash)
 
-            print("✓ PDF Loaded")
+            if self.index is not None and saved_chunks is not None:
 
-            print("\nCreating Chunks...")
+                print("✓ Matching Vector Store Found")
+                print("✓ Loading saved chunks...")
 
-            self.page_chunks = semantic_chunk_pages(self.pages)
+                self.page_chunks = saved_chunks
 
-            for chunk in self.page_chunks:
-                chunk["source"] = pdf_path
-                chunk["document_type"] = "pdf"
+                # Update source information
+                for chunk in self.page_chunks:
+                    chunk["source"] = pdf_path
+                    chunk["document_type"] = "pdf"
 
-            self.chunks = [chunk["text"] for chunk in self.page_chunks]
+                self.chunks = [
+                    chunk["text"] for chunk in self.page_chunks
+                ]
 
-            print(f"✓ {len(self.chunks)} Chunks Created")
+                self.text = "\n".join(self.chunks)
 
+                print(f"✓ {len(self.chunks)} Cached Chunks Loaded")
+                print("✓ Embedding generation skipped")
 
-            print("\n--- CHUNK ID MAPPING ---")
+            else:
 
-            for idx, chunk in enumerate(self.page_chunks):
-                print(f"Chunk ID: {idx}")
-                print(f"Page: {chunk['page']}")
-                print(f"Text: {chunk['text'][:200]}")
-                print("-" * 50)
+                print("No Matching Vector Store Found.")
 
-            print("\nGenerating Embeddings...")
+                # Extract PDF pages only when cache is unavailable
+                print("\nLoading PDF...")
 
-            self.embeddings = create_embeddings(self.chunks)
+                self.pages = load_pdf_pages(pdf_path)
 
-            print("✓ Embeddings Generated")
+                self.text = "\n".join(
+                    page["text"]
+                    for page in self.pages
+                    if page["text"]
+                )
 
-            print("\nBuilding Vector Store...")
+                print("✓ PDF Loaded")
 
-            self.index = create_vector_store(self.embeddings)
+                # Create semantic chunks
+                print("\nCreating Chunks...")
 
-            print("✓ Vector Store Ready")
+                self.page_chunks = semantic_chunk_pages(self.pages)
+
+                for chunk in self.page_chunks:
+                    chunk["source"] = pdf_path
+                    chunk["document_type"] = "pdf"
+
+                self.chunks = [
+                    chunk["text"] for chunk in self.page_chunks
+                ]
+
+                print(f"✓ {len(self.chunks)} Chunks Created")
+
+                # Generate embeddings
+                print("\nGenerating Embeddings...")
+
+                self.embeddings = create_embeddings(self.chunks)
+
+                print("✓ Embeddings Generated")
+
+                # Build FAISS index
+                print("\nBuilding Vector Store...")
+
+                self.index = create_vector_store(self.embeddings)
+
+                # Save index and metadata with document fingerprint
+                save_vector_store(
+                    self.index,
+                    self.page_chunks,
+                    document_hash
+                )
+
+                print("✓ Vector Store Created and Saved")
+
 
     def chat(self, query):
 
